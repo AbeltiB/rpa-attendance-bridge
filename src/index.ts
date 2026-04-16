@@ -1,26 +1,39 @@
-// src/index.ts
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
+import { createLogger } from './utils/logger';
 
+const log = createLogger('Server');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = parseInt(process.env['PORT'] ?? '3000', 10);
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello World! System is Robust.');
+app.use(express.json());
+
+// ─── Health check ─────────────────────────────────────────────────────────────
+app.get('/health', (_req: Request, res: Response) => {
+  res.json({ status: 'ok', ts: new Date().toISOString() });
 });
 
-app.get('/crash-test', (req: Request, res: Response) => {
-  // Visit this endpoint to test if PM2 auto-restarts the app
-  setTimeout(() => {
-    console.log('Intentional crash triggered...');
-    throw new Error('Boom! Testing auto-restart.');
-  }, 1000);
+// ─── Root ─────────────────────────────────────────────────────────────────────
+app.get('/', (_req: Request, res: Response) => {
+  res.json({ service: 'rpa-attendance-bridge', version: '1.0.0' });
 });
 
+// ─── Global error handler ─────────────────────────────────────────────────────
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  log.error('Unhandled request error', err);
+  res.status(500).json({ error: 'Internal Server Error' });
+});
+
+// ─── Start ────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
-  console.log(`[Server] Running on port ${PORT} at ${new Date().toISOString()}`);
+  log.info(`Server running on port ${PORT} [${process.env['NODE_ENV'] ?? 'development'}]`);
 });
 
-// Handle uncaught exceptions to log them before PM2 restarts
+// Surface uncaught exceptions before PM2 restarts the process
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err);
+  log.error('Uncaught Exception', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  log.error('Unhandled Rejection', reason instanceof Error ? reason : new Error(String(reason)));
 });

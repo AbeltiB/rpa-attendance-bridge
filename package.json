@@ -1,19 +1,21 @@
 {
   "name": "rpa-attendance-bridge",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "RPA bridge for ZKTeco BioTime attendance automation",
+  "main": "dist/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "automate": "ts-node src/automation-runner.ts",
+    "automate:prod": "node dist/automation-runner.js",
+    "test:login": "ts-node src/automation-runner.ts --task=login"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AbeltiB/rpa-attendance-bridge.git"
   },
-  "keywords": [],
+  "keywords": ["rpa", "playwright", "zkteco", "biotime", "attendance"],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
@@ -22,13 +24,15 @@
   },
   "homepage": "https://github.com/AbeltiB/rpa-attendance-bridge#readme",
   "dependencies": {
-    "express": "^5.2.1"
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "playwright": "^1.51.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "@types/node": "^25.5.0",
+    "@types/node": "^22.0.0",
     "pm2": "^6.0.14",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.2"
+    "typescript": "^5.7.3"
   }
 }

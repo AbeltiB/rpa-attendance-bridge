@@ -1,20 +1,38 @@
 // ecosystem.config.js
 module.exports = {
   apps: [
+    // ── Express API server ───────────────────────────────────────────────────
     {
-      name: "robust-ts-app",
-      script: "./dist/index.js", // Runs compiled JS, not TS
-      instances: 1,              // Number of instances (use 'max' for clustering)
-      exec_mode: "fork",         // Use 'cluster' for instances > 1
+      name: 'rpa-server',
+      script: './dist/index.js',
+      instances: 1,
+      exec_mode: 'fork',
       env: {
-        NODE_ENV: "production",
-        PORT: 3000
+        NODE_ENV: 'production',
+        PORT: 3000,
       },
-      error_file: "./logs/err.log",
-      out_file: "./logs/out.log",
-      log_date_format: "YYYY-MM-DD HH:mm:ss",
-      max_restarts: 5,           // Prevent infinite restart loops
-      min_uptime: "10s"          // If it crashes before 10s, don't restart immediately
+      error_file: './logs/server-err.log',
+      out_file: './logs/server-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss',
+      max_restarts: 10,
+      min_uptime: '10s',
+      watch: false,
+    },
+
+    // ── Automation runner (triggered via cron or manually) ───────────────────
+    {
+      name: 'rpa-automation',
+      script: './dist/automation-runner.js',
+      args: '--task=login',
+      autorestart: false,           // one-shot; PM2 will not auto-restart
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+      },
+      error_file: './logs/automation-err.log',
+      out_file: './logs/automation-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss',
     },
   ],
 };
